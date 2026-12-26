@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace ExceptionErrorCodeInjector
 {
@@ -16,7 +17,7 @@ namespace ExceptionErrorCodeInjector
 
         public static int Main(string[] args)
         {
-            AppInfo appInfo = AppInfoParser.Parse();
+             AppInfo appInfo = AppInfoParser.Parse();
             Console.WriteLine($"{appInfo.AssemblyName} (v{appInfo.Version}), by {appInfo.Company}");
 
             try
@@ -168,6 +169,13 @@ namespace ExceptionErrorCodeInjector
             Console.WriteLine($"Back zip file name     : '{commandLineOptions.BackupZipFile}'");
             Console.WriteLine($"OutputStatistics       : '{commandLineOptions.OutputStatistics}'");
             Console.WriteLine($"Statistics file name   : '{commandLineOptions.StatisticsFile}'");
+            
+            if (commandLineOptions.DryRun)
+            {
+                Console.WriteLine($" Set Backup zip   to 'false'");
+                Console.WriteLine($" Set Backup files to 'false'");
+            }
+
             Console.WriteLine("");
         }
 
@@ -216,41 +224,64 @@ namespace ExceptionErrorCodeInjector
             //File.WriteAllText("e:\\utilizador.json", jsonString, new System.Text.UTF8Encoding(false));
         }
 
-        private static void ExportResultsTxt(FileInfo? fileInfo, List<ExceptionErrorCodeRewriterStatistics> statisticList)
+        private static void ExportResultsCsv(FileInfo? fileInfo, List<ExceptionErrorCodeRewriterStatistics> statisticList)
         {
             if (fileInfo == null)
                 throw new NullReferenceException($"{nameof(fileInfo)} is null.");
 
-            string fullFileName = $"{fileInfo.FullName}.txt";
+            string csvFileName = $"{fileInfo.FullName}.csv";
 
-            if (File.Exists(fullFileName))
-                File.Delete(fullFileName);
+            if (File.Exists(csvFileName))
+                File.Delete(csvFileName);
 
-            using var writer = File.CreateText(fullFileName);
+            UTF8Encoding encoding = new(encoderShouldEmitUTF8Identifier: true);
+            using StreamWriter writer = new(csvFileName, false, encoding);
+
+            string[] headers =
+                [
+                "ShortFileName",
+                "FullFileName",
+                "UpdatedCount",
+                "SkippedCount",
+                "Key",
+                "ErrorCode",
+                "Updated",
+                "ExpressionTextParent",
+                "ExpressionTextBefore",
+                "ExpressionTextAfter"
+                ];
+
+            string firstLine = string.Join(';', headers);
+
+            writer.WriteLine(firstLine);
 
             foreach (ExceptionErrorCodeRewriterStatistics item in statisticList)
             {
-                //result.ShortFileName
-                writer.WriteLine("SoureCode:");
-                writer.WriteLine($"Name:{item.ShortFileName}");
-                writer.WriteLine($"FullNameitem:{item.FullFileName}");
-                writer.WriteLine($"Ex. Updated:{item.UpdatedCount}");
-                writer.WriteLine($"Ex. Skipped:{item.SkippedCount}");
-                writer.WriteLine($".");
+                string shortFileName = FormatCsvText(item.ShortFileName);
+                string fullFileName = FormatCsvText(item.FullFileName);
 
                 foreach (KeyValuePair<int, ExceptionErrorCodeRewriterStatisticElement> elem in item.StatisticDict)
                 {
-                    writer.WriteLine($"  Line changed:{elem.Key}");
-                    writer.WriteLine($"    ErrorCode:{elem.Value.ErrorCode}");
-                    writer.WriteLine($"    Updated:[{elem.Value.Updated}]");
-                    writer.WriteLine($"    Parent:[{elem.Value.ExpressionTextParent}]");
-                    writer.WriteLine($"    Before:[{elem.Value.ExpressionTextBefore}]");
-                    writer.WriteLine($"    After :[{elem.Value.ExpressionTextAfter}]");
-                    writer.WriteLine("");
-                }
-                writer.WriteLine($"...");
+                    string line = string.Join(";",
+                        shortFileName,
+                        fullFileName,
+                        item.UpdatedCount,
+                        item.SkippedCount,
+                        elem.Key,
+                        FormatCsvText(elem.Value.ErrorCode),
+                        elem.Value.Updated,
+                        FormatCsvText(elem.Value.ExpressionTextParent),
+                        FormatCsvText(elem.Value.ExpressionTextBefore),
+                        FormatCsvText(elem.Value.ExpressionTextAfter));
 
+                    writer.WriteLine(line);
+                }
             }
+        }
+
+        private static string FormatCsvText(string text)
+        {
+            return $"\"{text.Replace("\"", "\"\"")}\"";
         }
 
         #endregion

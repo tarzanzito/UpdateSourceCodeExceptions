@@ -18,29 +18,23 @@ namespace ExceptionErrorCodeInjector
         public FileInfo? StatisticsFile { get; init; }
         public bool DryRun { get; init; }
 
-        public CommandLineOptions(DirectoryInfo rootFolder, string codePattern, bool backupFiles, FileInfo? backupZipFile, FileInfo? statisticsFile,bool dryRun)
+        public CommandLineOptions(DirectoryInfo rootFolder, string codePattern, bool backupFiles, FileInfo? backupZipFile, FileInfo? statisticsFile, bool dryRun)
         {
             RootFolder = rootFolder;
             CodePattern = codePattern;
-            BackupFiles = backupFiles;
-            BackupZipFile = backupZipFile;
+            BackupFiles = backupFiles && !dryRun;
+            BackupZipFile = !dryRun ? backupZipFile : null;
             StatisticsFile = statisticsFile;
             DryRun = dryRun;
 
-            BackupZip = backupZipFile != null;
             OutputStatistics = StatisticsFile != null;
+            BackupZip = backupZipFile != null && !dryRun;
 
             ValidateRootFolder();
             ValidateCodePattern();
             ValidateBackupZipFile();
             ValidateStatisticsFile();
-
-            if (DryRun)
-            {
-                BackupFiles = false;
-                BackupZip = false;
-                backupZipFile = null;
-            }
+            ValidateDryRun();
         }
 
         private void ValidateRootFolder()
@@ -74,6 +68,15 @@ namespace ExceptionErrorCodeInjector
                 DirectoryInfo? staDirectory = StatisticsFile.Directory;
                 if (staDirectory == null || !staDirectory.Exists)
                     throw new DirectoryNotFoundException($"Destination folder for Statistics file does not exist: [{StatisticsFile.FullName}");
+            }
+        }
+
+        private void ValidateDryRun()
+        {
+            if (DryRun)
+            {
+                if (StatisticsFile != null)
+                    throw new DirectoryNotFoundException($"Run with option 'Dry Run' without Statistics file do not sence.");
             }
         }
     }
