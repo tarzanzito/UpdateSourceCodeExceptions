@@ -9,7 +9,7 @@ namespace ExceptionErrorCodeInjector
 
     internal sealed class CommandLineOptions
     {
-        public DirectoryInfo RootFolder { get; init; }
+        public DirectoryInfo RootDirectory { get; init; }
         public string CodePattern { get; init; }
         public bool BackupFiles { get; init; }
         public bool BackupZip { get; init; }
@@ -18,9 +18,9 @@ namespace ExceptionErrorCodeInjector
         public FileInfo? StatisticsFile { get; init; }
         public bool DryRun { get; init; }
 
-        public CommandLineOptions(DirectoryInfo rootFolder, string codePattern, bool backupFiles, FileInfo? backupZipFile, FileInfo? statisticsFile, bool dryRun)
+        public CommandLineOptions(DirectoryInfo rootDirectory, string codePattern, bool backupFiles, FileInfo? backupZipFile, FileInfo? statisticsFile, bool dryRun)
         {
-            RootFolder = rootFolder;
+            RootDirectory = rootDirectory;
             CodePattern = codePattern;
             BackupFiles = backupFiles && !dryRun;
             BackupZipFile = !dryRun ? backupZipFile : null;
@@ -30,20 +30,20 @@ namespace ExceptionErrorCodeInjector
             OutputStatistics = StatisticsFile != null;
             BackupZip = backupZipFile != null && !dryRun;
 
-            ValidateRootFolder();
+            ValidateRootDirecory();
             ValidateCodePattern();
             ValidateBackupZipFile();
             ValidateStatisticsFile();
             ValidateDryRun();
         }
 
-        private void ValidateRootFolder()
+        private void ValidateRootDirecory()
         {
-            if (RootFolder == null)
-                throw new ArgumentNullException("'RootFolder' is null.");
+            if (RootDirectory == null)
+                throw new ArgumentNullException("'Root Folder' is null.");
 
-            if (!RootFolder.Exists)
-                throw new DirectoryNotFoundException($"Folder does not exist: [{RootFolder.FullName}]");
+            if (!RootDirectory.Exists)
+                throw new DirectoryNotFoundException($"Folder does not exist: [{RootDirectory.FullName}]");
         }
 
         private void ValidateCodePattern()

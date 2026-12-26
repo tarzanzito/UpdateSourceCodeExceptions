@@ -3,7 +3,7 @@
     "SourceCodeUpdateExceptions": {
       "commandName": "Project",
       // "commandLineArgs": "\"E:\\_MEGA_DRIVE\\__GitHub\\__Synchronized\\C_Sharp\\SequencialFixedFile\\SequenciaFixedlFile\""
-      "commandLineArgs": "\"E:\\_MEGA_DRIVE\\__GitHub\\__Synchronized\\C_Sharp\\ExceptionErrorCodeInjector\\Example\" --code-pattern \"\" --backup-files --backup-zip-file \"e:\\example.zip\" --statistic-file \"e:\\example_stats.sjon\""
+      "commandLineArgs": "\"E:\\_MEGA_DRIVE\\__GitHub\\__Synchronized\\C_Sharp\\ExceptionErrorCodeInjector\\Example\" --code-pattern \"\" --backup-files --backup-zip-file \"e:\\example.zip\" --statistic-file \"e:\\example_stats.json\""
     }
   }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Text;
 
 namespace ExceptionErrorCodeInjector
@@ -9,13 +10,13 @@ namespace ExceptionErrorCodeInjector
 
     internal sealed class SourceFileData
     {
-        public string Name { get; }
+        public FileInfo FileInfo { get; }
         public Encoding Encoding { get; }
         public string Content { get; }
 
-        public SourceFileData(string name, Encoding encoding, string content)
+        public SourceFileData(FileInfo fileInfo, Encoding encoding, string content)
         {
-            Name = name;
+            FileInfo = fileInfo;
             Encoding = encoding;
             Content = content;
         }

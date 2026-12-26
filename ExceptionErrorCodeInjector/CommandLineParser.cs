@@ -55,10 +55,6 @@ namespace ExceptionErrorCodeInjector
 
                 DirectoryInfo rootFolder = new(Path.GetFullPath(rootFolderPath));
 
-                //validation !!
-                // if (!rootFolder.Exists)
-                //     throw new ArgumentException($"'RootFolder' folder does not exist: [{rootFolder.FullName}]");
-
                 string codePattern = DefaultErrorCodePattern;
                 bool backupFiles = false;
                 FileInfo? zipFile = null;
@@ -76,8 +72,7 @@ namespace ExceptionErrorCodeInjector
                            throw new ArgumentException($"Missing pattern value after [{current}].");
 
                         i++;
-                        //if (string.IsNullOrWhiteSpace(args[i]))
-                        //    throw new ArgumentException($"Pattern value after [{current}] cannot be empty.");
+
                         if (!string.IsNullOrWhiteSpace(args[i]))
                             codePattern = args[i];
 
@@ -101,10 +96,6 @@ namespace ExceptionErrorCodeInjector
 
                         zipFile = new FileInfo(Path.GetFullPath(args[i]));
 
-                        //validation !!
-                        //if (zipFile.Directory == null || !zipFile.Directory.Exists) 
-                        //    throw new ArgumentException($"Destination folder for ZIP file does not exist: [{zipFile.DirectoryName}]");
-
                         continue;
                     }
 
@@ -116,10 +107,6 @@ namespace ExceptionErrorCodeInjector
                         i++;
 
                         statisticFile = new FileInfo(Path.GetFullPath(args[i]));
-
-                        //validation !!
-                        //if (statisticFile.Directory == null || !statisticFile.Directory.Exists) 
-                        //    throw new ArgumentException($"Destination folder for statistic file does not exist: [{statisticFile.DirectoryName}]");
 
                         continue;
                     }
